@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>WebSocket Chat</title>
+</head>
+
+<body>
+
+    <input id="msg" type="text" placeholder="Escribe un mensaje">
+    <button onclick="send()">Enviar</button>
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs/lib/stomp.min.js"></script>
+
+    <script>
+        const socket = new SockJS("http://localhost:8080/stompWebsocket");
+        const stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, function (frame) {
+
+            console.log("Conectado:", frame);
+
+            stompClient.subscribe("/topic/messages", function (message) {
+                console.log("Recibido:", message.body);
+            });
+
+        }, function (error) {
+            console.error("Error conexión:", error);
+        });
+
+        function send() {
+            const msg = document.getElementById("msg").value;
+
+            console.log("Enviando:", msg);
+
+            stompClient.send("/app/send", {}, msg);
+        }
+    </script>
+
+</body>
+
+</html>
